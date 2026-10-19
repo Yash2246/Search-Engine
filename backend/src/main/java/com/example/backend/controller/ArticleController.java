@@ -1,0 +1,67 @@
+package com.example.backend.controller;
+
+import com.example.backend.model.SearchResponse;
+import com.example.backend.service.ArticleService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Controller handling article endpoints: count and advanced BM25 search.
+ */
+@RestController
+@RequestMapping("/api/articles")
+@CrossOrigin(origins = "*")
+public class ArticleController {
+
+    private final ArticleService articleService;
+
+    public ArticleController(ArticleService articleService) {
+        this.articleService = articleService;
+    }
+
+    /**
+     * GET /api/articles/count
+     * Returns the total count of articles in the indexed corpus.
+     */
+    @GetMapping("/count")
+    public ResponseEntity<Map<String, Object>> getArticleCount() {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            long count = articleService.getArticleCount();
+            response.put("count", count);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            response.put("error", "Error occurred while fetching article count");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
+    /**
+     * GET /api/articles/search?q=java&category=...&page=1&pageSize=10
+     * Performs multi-field Okapi BM25 ranking over the inverted index with stemming,
+     * typo correction, highlighting, and category faceting.
+     */
+    @GetMapping("/search")
+    public ResponseEntity<?> searchArticles(
+            @RequestParam(value = "q", required = false, defaultValue = "") String query,
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize) {
+        try {
+            SearchResponse response = articleService.searchArticles(query, category, page, pageSize);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Error occurred while searching articles: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+}

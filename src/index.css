@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --ease-apple-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-apple-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-spring: cubic-bezier(0.19, 1, 0.22, 1);
+    --ease-interaction: cubic-bezier(0.2, 0.8, 0.2, 1);
+    
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  body {
+    background-color: #f5f4fa;
+    color: #1a1824;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Ambient canvas with soothing, eye-friendly soft violet/purplish hue */
+.bg-ambient-canvas {
+  background-color: #f5f4fa;
+  background-image: 
+    radial-gradient(1000px circle at 50% 10%, rgba(153, 134, 245, 0.08), transparent 65%),
+    radial-gradient(800px circle at 15% 45%, rgba(178, 160, 255, 0.06), transparent 60%),
+    radial-gradient(850px circle at 85% 70%, rgba(140, 153, 255, 0.06), transparent 65%);
+  background-attachment: fixed;
+}
+
+/* DeepSeek-inspired refined glass surface */
+.glass-surface {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(135, 118, 226, 0.20);
+  box-shadow: 
+    0 1px 3px rgba(99, 82, 191, 0.04),
+    0 8px 26px -3px rgba(108, 86, 212, 0.08),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-surface-hover {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(125, 105, 235, 0.35);
+  box-shadow: 
+    0 2px 8px rgba(99, 82, 191, 0.06),
+    0 14px 34px -4px rgba(108, 86, 212, 0.14),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.glass-surface-active {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(118, 97, 232, 0.40);
+  box-shadow: 
+    0 1px 4px rgba(99, 82, 191, 0.05),
+    0 16px 36px -4px rgba(108, 86, 212, 0.12),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Subtle scanning line animation during search retrieval */
+@keyframes scanProgress {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(25%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-scan-progress {
+  animation: scanProgress 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Skeleton Shimmer Loading */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(142, 122, 235, 0.05) 25%,
+    rgba(142, 122, 235, 0.14) 50%,
+    rgba(142, 122, 235, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.8s ease-in-out infinite;
+}
+
+/* Result reveal animations */
+@keyframes resultFadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-result-in {
+  animation: resultFadeSlideUp 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle Apple-style prompt shake */
+@keyframes softShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.animate-soft-shake {
+  animation: softShake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Modal fade and scale in */
+@keyframes modalScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modalScaleIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Micro-interaction focus indicators */
+.apple-focus-ring {
+  outline: none;
+  transition: box-shadow 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.apple-focus-ring:focus-visible {
+  box-shadow: 
+    0 0 0 2px #f5f4fa,
+    0 0 0 4px rgba(124, 98, 240, 0.5);
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Okapi BM25 Contextual Term Highlighting */
+mark.search-highlight {
+  background: rgba(139, 92, 246, 0.16);
+  color: #4c1d95;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 1px 4px;
+  border-bottom: 1.5px solid rgba(139, 92, 246, 0.35);
+}

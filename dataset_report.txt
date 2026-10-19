@@ -1,0 +1,94 @@
+======================================================================
+MINI SEARCH ENGINE - DATASET QUALITY & SUMMARY REPORT
+======================================================================
+Generated At          : 2026-10-16 16:40:22
+Execution Time        : 341.8 seconds
+Storage Format        : JSON Lines (wikipedia_articles.jsonl)
+
+COLLECTION METRICS:
+  Total Articles Collected      : 960
+  Total Word Count              : 1,634,781 words
+  Average Word Count / Article  : 1,702 words
+  Duplicate Records Discarded   : 1
+  Invalid / Stubs (<150w) Filter: 90
+
+ARTICLE BREAKDOWN BY CATEGORY:
+  - Computer science and technology                   :  250 / 250 (100.0%)
+  - Science and mathematics                           :  200 / 200 (100.0%)
+  - History and geography                             :  160 / 200 (80.0%)
+  - Biology and health                                :  150 / 150 (100.0%)
+  - Economics, business, arts, literature, and sports :  200 / 200 (100.0%)
+
+======================================================================
+PREVIEW OF 10 REPRESENTATIVE ARTICLES (2 PER CATEGORY):
+======================================================================
+
+[1] Agnostic (data)
+    ID         : 61776737
+    Category   : Computer science and technology
+    URL        : https://en.wikipedia.org/wiki/Agnostic_(data)
+    Word Count : 1,130 words
+    Snippet    : In computing, a device or software program is said to be agnostic or data agnostic if the method or format of data transmission is irrelevant to the device or program's function. T...
+
+[2] Boolean
+    ID         : 212335
+    Category   : Computer science and technology
+    URL        : https://en.wikipedia.org/wiki/Boolean
+    Word Count : 210 words
+    Snippet    : Any kind of logic, function, expression, or theory based on the work of George Boole is considered Boolean.  Related to this, "Boolean" may refer to:  Boolean data type, a form of ...
+
+[3] AWM–Microsoft Research Prize in Algebra and Number Theory
+    ID         : 59776675
+    Category   : Science and mathematics
+    URL        : https://en.wikipedia.org/wiki/AWM%E2%80%93Microsoft_Research_Prize_in_Algebra_and_Number_Theory
+    Word Count : 298 words
+    Snippet    : The AWM–Microsoft Research Prize in Algebra and Number Theory and is a prize given every other year by the Association for Women in Mathematics to an outstanding young female resea...
+
+[4] Algebra
+    ID         : 18716923
+    Category   : Science and mathematics
+    URL        : https://en.wikipedia.org/wiki/Algebra
+    Word Count : 5,954 words
+    Snippet    : Algebra is a branch of mathematics that deals with abstract systems, known as algebraic structures, and the manipulation of expressions within those systems. It is a generalization...
+
+[5] Ancient Warfare (magazine)
+    ID         : 18210026
+    Category   : History and geography
+    URL        : https://en.wikipedia.org/wiki/Ancient_Warfare_(magazine)
+    Word Count : 370 words
+    Snippet    : Ancient Warfare is a glossy Dutch bi-monthly military history magazine.  History and profile  Ancient Warfare was started in 2007. It is published in Rotterdam by the Dutch publish...
+
+[6] Ancient history
+    ID         : 51320
+    Category   : History and geography
+    URL        : https://en.wikipedia.org/wiki/Ancient_history
+    Word Count : 9,143 words
+    Snippet    : Ancient history is a time period from the beginning of writing and recorded human history through late antiquity. The span of recorded history is roughly 5,000 years, beginning wit...
+
+[7] Abdomen
+    ID         : 3191861
+    Category   : Biology and health
+    URL        : https://en.wikipedia.org/wiki/Abdomen
+    Word Count : 2,664 words
+    Snippet    : An abdomen (also belly or stomach in vertebrates, or metasoma in arthropods) is the front part of the torso between the thorax (chest) and pelvis in humans and in other vertebrates...
+
+[8] Achilles tendon
+    ID         : 380167
+    Category   : Biology and health
+    URL        : https://en.wikipedia.org/wiki/Achilles_tendon
+    Word Count : 1,531 words
+    Snippet    : The Achilles tendon, or the heel cord, also known as the calcaneal tendon, is a tendon at the back of the lower leg, and is the thickest in the human body. It serves to attach the ...
+
+[9] Balances Mechanics
+    ID         : 45526962
+    Category   : Economics, business, arts, literature, and sports
+    URL        : https://en.wikipedia.org/wiki/Balances_Mechanics
+    Word Count : 3,046 words
+    Snippet    : The Balances Mechanics (; from balances of bookkeeping respectively the credit system and mechanics to characterize the strict universal identities) is a work and mean of economics...
+
+[10] Beveridge curve
+    ID         : 1485108
+    Category   : Economics, business, arts, literature, and sports
+    URL        : https://en.wikipedia.org/wiki/Beveridge_curve
+    Word Count : 1,715 words
+    Snippet    : A Beveridge curve, or UV curve, is a graphical representation of the relationship between unemployment and the job vacancy rate. The curve is a downward sloping locus of unemployme...
