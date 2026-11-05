@@ -519,6 +519,31 @@ public class ArticleService {
         return documents.size();
     }
 
+    public int getVocabularySize() {
+        return vocabulary.size();
+    }
+
+    public double getAvgDocLength() {
+        return avgdl;
+    }
+
+    public int getIndexedDocumentCount() {
+        return documents.size();
+    }
+
+    public Map<String, Object> getBM25Parameters() {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("k1", K1);
+        params.put("b", B);
+        params.put("titleWeight", TITLE_WEIGHT);
+        params.put("categoryWeight", CATEGORY_WEIGHT);
+        params.put("bodyWeight", BODY_WEIGHT);
+        params.put("stemmer", "Porter Stemmer");
+        params.put("specialTokensCount", SPECIAL_TOKENS.size());
+        params.put("stopWordsCount", STOP_WORDS.size());
+        return params;
+    }
+
     public boolean testConnection() {
         String sql = "SELECT 1";
         try (Connection connection = databaseConfig.getConnection();

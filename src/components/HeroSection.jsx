@@ -18,12 +18,12 @@ export const HeroSection = ({ isExiting }) => {
 
       {/* Hero Title */}
       <h1 className="text-4xl sm:text-6xl md:text-7xl font-light tracking-tight text-[#16151f] mb-4 select-none">
-        Aether
+        Nexus <span className="text-violet-600 font-normal">AI</span>
       </h1>
 
       {/* Understated Tagline */}
       <p className="text-sm sm:text-base md:text-lg text-[#5e5b6e] font-normal tracking-normal max-w-lg mx-auto leading-relaxed select-none mb-2">
-        A minimal, quiet search engine crafted with fluid precision.
+        Next-generation search intelligence with Okapi BM25 ranking &amp; Google-style AI Overview.
       </p>
     </div>
   );

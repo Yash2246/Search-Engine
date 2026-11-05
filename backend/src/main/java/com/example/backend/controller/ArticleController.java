@@ -1,6 +1,7 @@
 package com.example.backend.controller;
 
 import com.example.backend.model.SearchResponse;
+import com.example.backend.service.AdminService;
 import com.example.backend.service.ArticleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +23,11 @@ import java.util.Map;
 public class ArticleController {
 
     private final ArticleService articleService;
+    private final AdminService adminService;
 
-    public ArticleController(ArticleService articleService) {
+    public ArticleController(ArticleService articleService, AdminService adminService) {
         this.articleService = articleService;
+        this.adminService = adminService;
     }
 
     /**
@@ -57,6 +60,9 @@ public class ArticleController {
             @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize) {
         try {
             SearchResponse response = articleService.searchArticles(query, category, page, pageSize);
+            if (query != null && !query.trim().isEmpty()) {
+                adminService.logSearch(query, category, response.getTotalHits(), response.getTookMs(), response.getDidYouMean());
+            }
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             Map<String, String> error = new HashMap<>();

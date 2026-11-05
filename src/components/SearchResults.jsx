@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SearchResultItem } from './SearchResultItem';
-import { Compass, Clock, Sparkles, Loader2, ArrowDown, Hash, FileText, Layers, Info, Filter } from 'lucide-react';
+import { AiOverview } from './AiOverview';
+import { Compass, Clock, Sparkles, Loader2, ArrowDown, Hash, FileText, Layers, Info, Filter, Search } from 'lucide-react';
 import { emptyStateSuggestions } from '../data/mockResults';
 
 const INITIAL_BATCH_SIZE = 6;
@@ -13,9 +14,12 @@ export const SearchResults = ({
   searchMeta = {},
   selectedCategory = 'all',
   onSelectCategory,
-  onSelectQuery
+  onSelectQuery,
+  aiData,
+  isAiLoading
 }) => {
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'topics' | 'content'
+  const [searchMode, setSearchMode] = useState('all'); // 'all' | 'ai'
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const sentinelRef = useRef(null);
@@ -173,61 +177,142 @@ export const SearchResults = ({
         </div>
       )}
 
-      {/* Top Header Bar & Search Metrics */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-violet-500/10 text-xs text-[#6e6a82]">
-        <div className="flex items-center gap-2 font-medium">
-          <span>Results for</span>
-          <span className="text-[#191724] font-semibold tracking-tight text-sm">&ldquo;{query}&rdquo;</span>
-          <span className="text-violet-600 font-medium">
-            (About {searchMeta.totalHits || results.length} in {searchMeta.tookMs || 2}ms)
-          </span>
-          <span className="hidden sm:inline text-[11px] text-[#8e8a9f] px-1.5 py-0.5 rounded bg-violet-500/5 border border-violet-500/10">
-            Okapi BM25
-          </span>
+      {/* Google-Style Mode Switcher (All Results vs AI Mode) */}
+      <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-violet-500/10">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSearchMode('all')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              searchMode === 'all'
+                ? 'bg-violet-600 text-white shadow-xs'
+                : 'text-[#5d5870] hover:text-[#181622] hover:bg-white/60'
+            }`}
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>All Results</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSearchMode('ai')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              searchMode === 'ai'
+                ? 'bg-gradient-to-r from-violet-600 via-fuchsia-600 to-indigo-600 text-white shadow-xs ring-2 ring-violet-500/20'
+                : 'text-violet-700 bg-violet-50 hover:bg-violet-100/80 border border-violet-500/20'
+            }`}
+          >
+            <Sparkles className={`w-3.5 h-3.5 ${searchMode === 'ai' ? 'animate-spin text-yellow-300' : 'text-violet-600'}`} />
+            <span>AI Mode</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-600/15 text-violet-800 font-bold uppercase tracking-wider">
+              Overview
+            </span>
+          </button>
         </div>
 
-        {/* Section Filter Pills */}
-        <div className="flex items-center gap-1.5 bg-violet-500/5 p-1 rounded-xl border border-violet-500/10">
-          <button
-            type="button"
-            onClick={() => setActiveFilter('all')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-              activeFilter === 'all'
-                ? 'bg-white text-violet-900 shadow-2xs font-semibold'
-                : 'text-[#6e6a82] hover:text-[#191724]'
-            }`}
-          >
-            <Layers className="w-3 h-3 text-violet-600" />
-            <span>All ({results.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveFilter('topics')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-              activeFilter === 'topics'
-                ? 'bg-white text-violet-900 shadow-2xs font-semibold'
-                : 'text-[#6e6a82] hover:text-[#191724]'
-            }`}
-          >
-            <Hash className="w-3 h-3 text-violet-600" />
-            <span>Topics ({topicMatches.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveFilter('content')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-              activeFilter === 'content'
-                ? 'bg-white text-violet-900 shadow-2xs font-semibold'
-                : 'text-[#6e6a82] hover:text-[#191724]'
-            }`}
-          >
-            <FileText className="w-3 h-3 text-violet-600" />
-            <span>In Content ({contentMatches.length})</span>
-          </button>
+        <div className="hidden sm:flex items-center gap-2 text-[11px] text-[#78738e]">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span>Grounded in 960 Wikipedia Articles</span>
         </div>
       </div>
+
+      {/* Google-Style AI Overview (Always rendered on top in All Mode, or full focus in AI Mode) */}
+      <AiOverview
+        query={query}
+        aiData={aiData}
+        isLoading={isAiLoading}
+        isAiModeOnly={searchMode === 'ai'}
+        onSelectQuery={onSelectQuery}
+      />
+
+      {/* When in AI Mode only, render the Deep References below */}
+      {searchMode === 'ai' && (
+        <div className="mt-8 pt-6 border-t border-violet-500/15">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-[#181622] flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-violet-600" />
+                <span>Primary Source Articles Referenced</span>
+              </h3>
+              <p className="text-xs text-[#716c84] mt-0.5">
+                Wikipedia documentation retrieved by multi-field BM25 ranking for &ldquo;{query}&rdquo;
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSearchMode('all')}
+              className="text-xs text-violet-700 hover:text-violet-900 font-medium underline cursor-pointer"
+            >
+              View standard results &rarr;
+            </button>
+          </div>
+
+          <div className="space-y-3.5">
+            {displayedResults.slice(0, 4).map((item, index) => (
+              <SearchResultItem key={item.id} item={item} index={index} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Standard Results View (Active in 'all' mode) */}
+      {searchMode === 'all' && (
+        <div>
+          {/* Top Header Bar & Search Metrics */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-violet-500/10 text-xs text-[#6e6a82]">
+            <div className="flex items-center gap-2 font-medium">
+              <span>Results for</span>
+              <span className="text-[#191724] font-semibold tracking-tight text-sm">&ldquo;{query}&rdquo;</span>
+              <span className="text-violet-600 font-medium">
+                (About {searchMeta.totalHits || results.length} in {searchMeta.tookMs || 2}ms)
+              </span>
+              <span className="hidden sm:inline text-[11px] text-[#8e8a9f] px-1.5 py-0.5 rounded bg-violet-500/5 border border-violet-500/10">
+                Okapi BM25
+              </span>
+            </div>
+
+            {/* Section Filter Pills */}
+            <div className="flex items-center gap-1.5 bg-violet-500/5 p-1 rounded-xl border border-violet-500/10">
+              <button
+                type="button"
+                onClick={() => setActiveFilter('all')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  activeFilter === 'all'
+                    ? 'bg-white text-violet-900 shadow-2xs font-semibold'
+                    : 'text-[#6e6a82] hover:text-[#191724]'
+                }`}
+              >
+                <Layers className="w-3 h-3 text-violet-600" />
+                <span>All ({results.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveFilter('topics')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  activeFilter === 'topics'
+                    ? 'bg-white text-violet-900 shadow-2xs font-semibold'
+                    : 'text-[#6e6a82] hover:text-[#191724]'
+                }`}
+              >
+                <Hash className="w-3 h-3 text-violet-600" />
+                <span>Topics ({topicMatches.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveFilter('content')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                  activeFilter === 'content'
+                    ? 'bg-white text-violet-900 shadow-2xs font-semibold'
+                    : 'text-[#6e6a82] hover:text-[#191724]'
+                }`}
+              >
+                <FileText className="w-3 h-3 text-violet-600" />
+                <span>In Content ({contentMatches.length})</span>
+              </button>
+            </div>
+          </div>
 
       {/* Category Facet Filter Pills (Interactive) */}
       {categoryEntries.length > 0 && onSelectCategory && (
@@ -344,12 +429,14 @@ export const SearchResults = ({
         </div>
       )}
 
-      {/* End of results indicator */}
-      <div className="text-center pt-8 pb-4 text-[12px] text-[#938fa2] font-normal select-none border-t border-violet-500/10">
-        <span>
-          Showing {results.length} ranked results using Okapi BM25 &amp; Porter Stemming &bull; High precision ranking
-        </span>
-      </div>
+          {/* End of results indicator */}
+          <div className="text-center pt-8 pb-4 text-[12px] text-[#938fa2] font-normal select-none border-t border-violet-500/10">
+            <span>
+              Showing {results.length} ranked results using Okapi BM25 &amp; Porter Stemming &bull; High precision ranking
+            </span>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

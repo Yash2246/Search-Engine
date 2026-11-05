@@ -25,3 +25,17 @@ CREATE TABLE IF NOT EXISTS articles (
     KEY idx_article_title (title),
     KEY idx_article_category (category)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 3. Create search_logs table for Search Engine Manager Analytics
+CREATE TABLE IF NOT EXISTS search_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    query VARCHAR(255) NOT NULL,
+    category_filter VARCHAR(100) DEFAULT 'all',
+    hits_count INT NOT NULL DEFAULT 0,
+    took_ms BIGINT NOT NULL DEFAULT 0,
+    did_you_mean VARCHAR(255),
+    user_ip VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_created_at (created_at),
+    KEY idx_query (query)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

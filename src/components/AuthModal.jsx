@@ -38,8 +38,8 @@ export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessag
       setIsLoading(false);
       if (onLoginSuccess) {
         onLoginSuccess({
-          name: name.trim() || (email.split('@')[0] || 'Aether Explorer'),
-          email: email.trim() || 'explorer@aether.ai',
+          name: name.trim() || (email.split('@')[0] || 'Nexus Explorer'),
+          email: email.trim() || 'explorer@nexus.ai',
         });
       }
       onClose();
@@ -81,7 +81,7 @@ export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessag
             <Sparkles className="w-5 h-5" />
           </div>
           <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-light tracking-tight text-[#161421]">
-            {mode === 'login' ? 'Welcome back to Aether' : 'Create your Aether ID'}
+            {mode === 'login' ? 'Welcome back to Nexus' : 'Create your Nexus ID'}
           </h2>
           <p className="text-xs sm:text-sm text-[#666178] mt-1 font-normal">
             {promptMessage || (mode === 'login' ? 'Sign in to access your synchronized search history' : 'Join a quiet, distraction-free search experience')}

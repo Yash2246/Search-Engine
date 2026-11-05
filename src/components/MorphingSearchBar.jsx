@@ -53,7 +53,7 @@ export const MorphingSearchBar = ({
   return (
     <div
       role="search"
-      aria-label="Search Aether"
+      aria-label="Search Nexus AI"
       className="relative flex items-center justify-center select-none"
     >
       <div
@@ -94,7 +94,7 @@ export const MorphingSearchBar = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search ideas, concepts, architectural guides..."
+            placeholder="Search concepts, articles, or ask Nexus AI..."
             className="w-full bg-transparent border-0 outline-none ring-0 focus:ring-0 focus:outline-none text-[#1b1928] placeholder-[#8c889d] text-[15px] sm:text-[16px] font-normal tracking-tight caret-violet-600 shadow-none"
             aria-label="Search query"
             tabIndex={isIdle ? -1 : 0}
