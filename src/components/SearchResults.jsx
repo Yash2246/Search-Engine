@@ -11,10 +11,15 @@ export const SearchResults = ({
   query,
   results,
   isLoading,
+  isLoadingMore: isLoadingMoreRemote = false,
+  searchError = null,
+  hasMore: hasMoreRemote = false,
+  onLoadMore,
   searchMeta = {},
   selectedCategory = 'all',
   onSelectCategory,
   onSelectQuery,
+  onResultClick,
   aiData,
   isAiLoading
 }) => {
@@ -94,6 +99,32 @@ export const SearchResults = ({
             </div>
           </div>
         ))}
+      </div>
+    );
+  }
+
+  // Error state when search API fails
+  if (!isLoading && searchError) {
+    return (
+      <div className="w-full py-8 animate-result-in select-none">
+        <div className="p-8 rounded-2xl glass-surface border border-rose-500/20 text-center max-w-xl mx-auto shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mx-auto mb-4 text-rose-600">
+            <Info className="w-6 h-6 stroke-[1.8]" />
+          </div>
+          <h3 className="text-lg font-medium text-[#191724] mb-2">
+            Search request failed
+          </h3>
+          <p className="text-sm text-[#66617a] max-w-md mx-auto leading-relaxed mb-4">
+            {searchError}
+          </p>
+          <button
+            type="button"
+            onClick={() => onSelectQuery && onSelectQuery(query)}
+            className="px-4 py-2 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+          >
+            Retry Search
+          </button>
+        </div>
       </div>
     );
   }
@@ -376,7 +407,7 @@ export const SearchResults = ({
           {topicMatches.length > 0 ? (
             <div className="space-y-3.5">
               {topicMatches.map((item, index) => (
-                <SearchResultItem key={item.id} item={item} index={index} />
+                <SearchResultItem key={item.id} item={item} index={index} onResultClick={onResultClick} />
               ))}
             </div>
           ) : (
@@ -418,7 +449,7 @@ export const SearchResults = ({
           {contentMatches.length > 0 ? (
             <div className="space-y-3.5">
               {contentMatches.map((item, index) => (
-                <SearchResultItem key={item.id} item={item} index={index} />
+                <SearchResultItem key={item.id} item={item} index={index} onResultClick={onResultClick} />
               ))}
             </div>
           ) : (
@@ -429,11 +460,35 @@ export const SearchResults = ({
         </div>
       )}
 
-          {/* End of results indicator */}
-          <div className="text-center pt-8 pb-4 text-[12px] text-[#938fa2] font-normal select-none border-t border-violet-500/10">
-            <span>
-              Showing {results.length} ranked results using Okapi BM25 &amp; Porter Stemming &bull; High precision ranking
-            </span>
+          {/* Server-side Load More Pagination + End of results indicator */}
+          <div className="text-center pt-8 pb-4 text-[12px] text-[#938fa2] font-normal select-none border-t border-violet-500/10 space-y-3">
+            {hasMoreRemote && onLoadMore && (
+              <div>
+                <button
+                  type="button"
+                  onClick={onLoadMore}
+                  disabled={isLoadingMoreRemote}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white hover:bg-violet-50 text-violet-700 border border-violet-500/25 hover:border-violet-500/40 text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {isLoadingMoreRemote ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Loading more results...</span>
+                    </>
+                  ) : (
+                    <>
+                      <ArrowDown className="w-3.5 h-3.5" />
+                      <span>Load more results ({results.length} of {searchMeta.totalHits})</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+            <div>
+              <span>
+                Showing {results.length}{searchMeta.totalHits ? ` of ${searchMeta.totalHits}` : ''} ranked results using Okapi BM25 &amp; Porter Stemming &bull; High precision ranking
+              </span>
+            </div>
           </div>
         </div>
       )}

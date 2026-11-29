@@ -26,6 +26,7 @@ public class AiService {
 
     private final ArticleService articleService;
     private final HttpClient httpClient;
+    private volatile Map<String, String> cachedKeyInfo;
 
     public AiService(ArticleService articleService) {
         this.articleService = articleService;
@@ -35,15 +36,20 @@ public class AiService {
     }
 
     /**
-     * Resolves the LLM API key from system environment or .env file.
+     * Resolves the LLM API key from system environment or .env file (cached after first read).
      */
     public Map<String, String> resolveApiKey() {
+        if (cachedKeyInfo != null) {
+            return cachedKeyInfo;
+        }
         Map<String, String> result = new HashMap<>();
 
         // 1. Check system environment
+        String nvidia = System.getenv("NVIDIA_API_KEY");
         String gemini = System.getenv("GEMINI_API_KEY");
         String openai = System.getenv("OPENAI_API_KEY");
         String generic = System.getenv("LLM_API_KEY");
+        String modelName = System.getenv("LLM_MODEL");
 
         // 2. Check .env file in current or parent directory
         File envFile = new File(".env");
@@ -68,12 +74,16 @@ public class AiService {
                         }
 
                         if (!v.isEmpty()) {
-                            if ("GEMINI_API_KEY".equalsIgnoreCase(k) && (gemini == null || gemini.isEmpty())) {
+                            if ("NVIDIA_API_KEY".equalsIgnoreCase(k) && (nvidia == null || nvidia.isEmpty())) {
+                                nvidia = v;
+                            } else if ("GEMINI_API_KEY".equalsIgnoreCase(k) && (gemini == null || gemini.isEmpty())) {
                                 gemini = v;
                             } else if ("OPENAI_API_KEY".equalsIgnoreCase(k) && (openai == null || openai.isEmpty())) {
                                 openai = v;
                             } else if ("LLM_API_KEY".equalsIgnoreCase(k) && (generic == null || generic.isEmpty())) {
                                 generic = v;
+                            } else if ("LLM_MODEL".equalsIgnoreCase(k) && (modelName == null || modelName.isEmpty())) {
+                                modelName = v;
                             }
                         }
                     }
@@ -83,7 +93,18 @@ public class AiService {
             }
         }
 
-        if (gemini != null && !gemini.trim().isEmpty() && !gemini.contains("your_gemini")) {
+        if (modelName == null || modelName.trim().isEmpty()) {
+            modelName = "meta/llama-3.2-90b-vision-instruct";
+        }
+        result.put("model", modelName.trim());
+
+        if (nvidia != null && !nvidia.trim().isEmpty()) {
+            result.put("key", nvidia.trim());
+            result.put("provider", "NVIDIA");
+        } else if (generic != null && generic.startsWith("nvapi-")) {
+            result.put("key", generic.trim());
+            result.put("provider", "NVIDIA");
+        } else if (gemini != null && !gemini.trim().isEmpty() && !gemini.contains("your_gemini")) {
             result.put("key", gemini.trim());
             result.put("provider", "Gemini");
         } else if (openai != null && !openai.trim().isEmpty()) {
@@ -94,7 +115,8 @@ public class AiService {
             result.put("provider", generic.startsWith("AIza") ? "Gemini" : "OpenAI");
         }
 
-        return result;
+        cachedKeyInfo = Collections.unmodifiableMap(result);
+        return cachedKeyInfo;
     }
 
     /**
@@ -130,11 +152,21 @@ public class AiService {
         Map<String, String> keyInfo = resolveApiKey();
         String apiKey = keyInfo.get("key");
         String provider = keyInfo.get("provider");
+        String model = keyInfo.getOrDefault("model", "meta/llama-3.2-90b-vision-instruct");
 
-        // If a valid LLM API key exists, call Gemini or OpenAI
+        // If a valid LLM API key exists, call NVIDIA NIM, Gemini or OpenAI
         if (apiKey != null && !apiKey.isEmpty()) {
             try {
-                if ("Gemini".equalsIgnoreCase(provider)) {
+                if ("NVIDIA".equalsIgnoreCase(provider)) {
+                    Map<String, Object> nvidiaOverview = callNvidiaApi(query, topArticles, apiKey, model);
+                    if (nvidiaOverview != null) {
+                        nvidiaOverview.put("sources", sources);
+                        nvidiaOverview.put("tookMs", System.currentTimeMillis() - startTime);
+                        nvidiaOverview.put("hasLiveKey", true);
+                        nvidiaOverview.put("provider", "NVIDIA NIM (" + model + ")");
+                        return nvidiaOverview;
+                    }
+                } else if ("Gemini".equalsIgnoreCase(provider)) {
                     Map<String, Object> geminiOverview = callGeminiApi(query, topArticles, apiKey);
                     if (geminiOverview != null) {
                         geminiOverview.put("sources", sources);
@@ -187,18 +219,29 @@ public class AiService {
         Map<String, String> keyInfo = resolveApiKey();
         String apiKey = keyInfo.get("key");
         String provider = keyInfo.get("provider");
+        String model = keyInfo.getOrDefault("model", "meta/llama-3.2-90b-vision-instruct");
 
-        if (apiKey != null && !apiKey.isEmpty() && "Gemini".equalsIgnoreCase(provider)) {
+        if (apiKey != null && !apiKey.isEmpty()) {
             try {
-                String answer = callGeminiFollowUp(originalQuery, contextSummary, question, articles, apiKey);
-                if (answer != null) {
-                    response.put("question", question);
-                    response.put("answer", answer);
-                    response.put("provider", "Google Gemini");
-                    return response;
+                if ("NVIDIA".equalsIgnoreCase(provider)) {
+                    String answer = callNvidiaFollowUp(originalQuery, contextSummary, question, articles, apiKey, model);
+                    if (answer != null) {
+                        response.put("question", question);
+                        response.put("answer", answer);
+                        response.put("provider", "NVIDIA NIM (" + model + ")");
+                        return response;
+                    }
+                } else if ("Gemini".equalsIgnoreCase(provider)) {
+                    String answer = callGeminiFollowUp(originalQuery, contextSummary, question, articles, apiKey);
+                    if (answer != null) {
+                        response.put("question", question);
+                        response.put("answer", answer);
+                        response.put("provider", "Google Gemini");
+                        return response;
+                    }
                 }
             } catch (Exception e) {
-                System.err.println("Gemini follow-up failed: " + e.getMessage());
+                System.err.println("Follow-up LLM failed: " + e.getMessage());
             }
         }
 
@@ -218,6 +261,86 @@ public class AiService {
         response.put("answer", fallbackAnswer);
         response.put("provider", "Nexus Grounded Engine");
         return response;
+    }
+
+    /**
+     * Calls NVIDIA NIM / Build OpenAI-compatible API.
+     */
+    private Map<String, Object> callNvidiaApi(String query, List<Article> articles, String apiKey, String model) throws Exception {
+        String prompt = buildPrompt(query, articles);
+        String url = "https://integrate.api.nvidia.com/v1/chat/completions";
+
+        String requestJson = "{" +
+                "\"model\": \"" + escapeJsonSimple(model) + "\"," +
+                "\"messages\": [" +
+                "  {\"role\": \"system\", \"content\": \"You are Nexus AI, an intelligent search overview assistant like Google AI Overview. Always respond with concise, strictly valid JSON.\"}," +
+                "  {\"role\": \"user\", \"content\": " + escapeJson(prompt) + "}" +
+                "]," +
+                "\"temperature\": 0.2," +
+                "\"max_tokens\": 1024" +
+                "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + apiKey)
+                .timeout(Duration.ofSeconds(20))
+                .POST(HttpRequest.BodyPublishers.ofString(requestJson))
+                .build();
+
+        HttpResponse<String> httpResponse = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (httpResponse.statusCode() >= 200 && httpResponse.statusCode() < 300) {
+            return parseOpenAiResponse(httpResponse.body(), query);
+        } else {
+            System.err.println("NVIDIA NIM API returned status " + httpResponse.statusCode() + ": " + httpResponse.body());
+            return null;
+        }
+    }
+
+    private String callNvidiaFollowUp(String query, String context, String question, List<Article> articles, String apiKey, String model) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        sb.append("You are Nexus AI. Answer this follow-up search question concisely in 2-3 sentences based on the context.\n");
+        sb.append("Topic: ").append(query).append("\n");
+        sb.append("Context Summary: ").append(context).append("\n");
+        sb.append("User Question: ").append(question).append("\n\n");
+        sb.append("Reference docs:\n");
+        for (int i = 0; i < articles.size(); i++) {
+            sb.append("[").append(i + 1).append("] ").append(articles.get(i).getTitle()).append(": ");
+            sb.append(articles.get(i).getSnippet()).append("\n");
+        }
+
+        String url = "https://integrate.api.nvidia.com/v1/chat/completions";
+        String requestJson = "{" +
+                "\"model\": \"" + escapeJsonSimple(model) + "\"," +
+                "\"messages\": [" +
+                "  {\"role\": \"user\", \"content\": " + escapeJson(sb.toString()) + "}" +
+                "]," +
+                "\"temperature\": 0.2," +
+                "\"max_tokens\": 256" +
+                "}";
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + apiKey)
+                .timeout(Duration.ofSeconds(15))
+                .POST(HttpRequest.BodyPublishers.ofString(requestJson))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 200 && response.statusCode() < 300) {
+            Pattern p = Pattern.compile("\"content\":\\s*\"([^\"]+)\"");
+            Matcher m = p.matcher(response.body());
+            if (m.find()) {
+                return unescapeJson(m.group(1));
+            }
+        }
+        return null;
+    }
+
+    private String escapeJsonSimple(String text) {
+        if (text == null) return "";
+        return text.replace("\"", "\\\"");
     }
 
     /**

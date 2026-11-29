@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Mail, Lock, User, Eye, EyeOff, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { X, Mail, Lock, User, Eye, EyeOff, Sparkles, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { authService } from '../services/authService';
 
 export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessage, onLoginSuccess }) => {
   const [mode, setMode] = useState(initialMode); // 'login' | 'signup'
@@ -8,13 +9,15 @@ export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessag
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   // Sync mode if initialMode changes
   useEffect(() => {
     if (initialMode) {
       setMode(initialMode);
+      setErrorMsg('');
     }
-  }, [initialMode]);
+  }, [initialMode, isOpen]);
 
   // Handle escape key
   useEffect(() => {
@@ -29,21 +32,25 @@ export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessag
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
     setIsLoading(true);
 
-    // Mock quick auth response
-    setTimeout(() => {
-      setIsLoading(false);
-      if (onLoginSuccess) {
-        onLoginSuccess({
-          name: name.trim() || (email.split('@')[0] || 'Nexus Explorer'),
-          email: email.trim() || 'explorer@nexus.ai',
-        });
+    try {
+      const data = mode === 'signup'
+        ? await authService.signup({ name, email, password })
+        : await authService.login({ email, password });
+
+      if (onLoginSuccess && data?.user) {
+        onLoginSuccess(data.user);
       }
       onClose();
-    }, 450);
+    } catch (err) {
+      setErrorMsg(err.message || 'Authentication failed. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -116,6 +123,12 @@ export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessag
 
         {/* Auth Form */}
         <form onSubmit={handleSubmit} className="space-y-3.5">
+          {errorMsg && (
+            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
           {mode === 'signup' && (
             <div className="relative">
               <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8a859e]" />
@@ -229,9 +242,14 @@ export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessag
         </div>
 
         {/* Security / Privacy footnote */}
-        <div className="mt-5 text-center flex items-center justify-center gap-1.5 text-[11px] text-[#8e8a9f]">
-          <ShieldCheck className="w-3.5 h-3.5 text-violet-600" />
-          <span>Private by design &bull; Zero tracking telemetry</span>
+        <div className="mt-5 text-center space-y-1 text-[11px] text-[#8e8a9f]">
+          <div className="flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-violet-600" />
+            <span>Cookie-backed session &bull; Role-protected analytics</span>
+          </div>
+          <div className="text-[10px] text-[#7a758d]">
+            Admin demo: <code className="text-violet-700 font-medium">admin@nexus.ai</code> / <code className="text-violet-700 font-medium">admin123</code>
+          </div>
         </div>
 
       </div>

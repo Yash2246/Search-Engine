@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ExternalLink, Copy, Check, Hash, FileText } from 'lucide-react';
 
-export const SearchResultItem = ({ item, index }) => {
+export const SearchResultItem = ({ item, index, onResultClick }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = (e) => {
@@ -76,6 +76,7 @@ export const SearchResultItem = ({ item, index }) => {
           href={item.url}
           target="_blank"
           rel="noreferrer"
+          onClick={(e) => onResultClick && onResultClick(e, item)}
           className="inline-flex items-center gap-1.5 rounded-sm apple-focus-ring"
         >
           <span>{item.title}</span>

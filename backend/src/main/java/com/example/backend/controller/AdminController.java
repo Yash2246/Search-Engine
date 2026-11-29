@@ -1,6 +1,8 @@
 package com.example.backend.controller;
 
 import com.example.backend.service.AdminService;
+import com.example.backend.service.AuthService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -9,16 +11,24 @@ import java.util.Map;
 
 /**
  * Controller exposing Search Engine Manager Analytics and administrative control endpoints.
+ * Protected by cookie-based ADMIN role verification.
  */
 @RestController
 @RequestMapping("/api/admin")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class AdminController {
 
     private final AdminService adminService;
+    private final AuthService authService;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, AuthService authService) {
         this.adminService = adminService;
+        this.authService = authService;
+    }
+
+    private ResponseEntity<?> forbiddenResponse() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("error", "Admin access required to view statistics."));
     }
 
     /**
@@ -26,7 +36,9 @@ public class AdminController {
      * Returns high-level KPIs: total searches, latencies, zero hits, doc counts, vocabulary size.
      */
     @GetMapping("/overview")
-    public ResponseEntity<Map<String, Object>> getOverviewStats() {
+    public ResponseEntity<?> getOverviewStats(
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.getOverviewStats());
     }
 
@@ -35,8 +47,10 @@ public class AdminController {
      * Returns most frequently searched queries with avg hit counts and latency.
      */
     @GetMapping("/queries/popular")
-    public ResponseEntity<List<Map<String, Object>>> getPopularQueries(
-            @RequestParam(defaultValue = "15") int limit) {
+    public ResponseEntity<?> getPopularQueries(
+            @RequestParam(defaultValue = "15") int limit,
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.getPopularQueries(limit));
     }
 
@@ -45,8 +59,10 @@ public class AdminController {
      * Returns queries that returned 0 results to identify content gaps.
      */
     @GetMapping("/queries/zero-results")
-    public ResponseEntity<List<Map<String, Object>>> getZeroResultQueries(
-            @RequestParam(defaultValue = "15") int limit) {
+    public ResponseEntity<?> getZeroResultQueries(
+            @RequestParam(defaultValue = "15") int limit,
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.getZeroResultQueries(limit));
     }
 
@@ -55,8 +71,10 @@ public class AdminController {
      * Returns recent search query audit stream.
      */
     @GetMapping("/queries/recent")
-    public ResponseEntity<List<Map<String, Object>>> getRecentQueries(
-            @RequestParam(defaultValue = "50") int limit) {
+    public ResponseEntity<?> getRecentQueries(
+            @RequestParam(defaultValue = "50") int limit,
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.getRecentQueries(limit));
     }
 
@@ -65,7 +83,9 @@ public class AdminController {
      * Returns distribution of search query traffic across category filters.
      */
     @GetMapping("/queries/categories")
-    public ResponseEntity<List<Map<String, Object>>> getSearchCategoryDistribution() {
+    public ResponseEntity<?> getSearchCategoryDistribution(
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.getSearchCategoryFilterDistribution());
     }
 
@@ -74,7 +94,9 @@ public class AdminController {
      * Returns detailed category distribution, word count statistics, and percentages.
      */
     @GetMapping("/corpus/categories")
-    public ResponseEntity<List<Map<String, Object>>> getCategoryAnalytics() {
+    public ResponseEntity<?> getCategoryAnalytics(
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.getCategoryAnalytics());
     }
 
@@ -83,8 +105,10 @@ public class AdminController {
      * Returns the longest/richest articles in the corpus.
      */
     @GetMapping("/corpus/top-articles")
-    public ResponseEntity<List<Map<String, Object>>> getTopArticles(
-            @RequestParam(defaultValue = "10") int limit) {
+    public ResponseEntity<?> getTopArticles(
+            @RequestParam(defaultValue = "10") int limit,
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.getTopArticles(limit));
     }
 
@@ -93,7 +117,9 @@ public class AdminController {
      * Rebuilds the in-memory BM25 index on demand.
      */
     @PostMapping("/reindex")
-    public ResponseEntity<Map<String, Object>> reindexCorpus() {
+    public ResponseEntity<?> reindexCorpus(
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.reindexCorpus());
     }
 
@@ -102,7 +128,9 @@ public class AdminController {
      * Clears all recorded search logs.
      */
     @DeleteMapping("/logs/clear")
-    public ResponseEntity<Map<String, Object>> clearLogs() {
+    public ResponseEntity<?> clearLogs(
+            @CookieValue(value = AuthController.SESSION_COOKIE, required = false) String sessionToken) {
+        if (!authService.isAdmin(sessionToken)) return forbiddenResponse();
         return ResponseEntity.ok(adminService.clearLogs());
     }
 }

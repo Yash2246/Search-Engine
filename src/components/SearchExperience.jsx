@@ -21,6 +21,9 @@ export const SearchExperience = () => {
     searchState,
     viewMode,
     isSearching,
+    isLoadingMore,
+    searchError,
+    hasMore,
     query,
     activeQuery,
     results,
@@ -29,6 +32,7 @@ export const SearchExperience = () => {
     aiData,
     isAiLoading,
     user,
+    isAdmin,
     isAuthOpen,
     authMode,
     authPromptMessage,
@@ -42,9 +46,11 @@ export const SearchExperience = () => {
     handleSignOut,
     handleExpand,
     handleSubmit,
+    handleLoadMore,
     handleReset,
     handleSelectCategory,
-    handleApplySuggestion
+    handleApplySuggestion,
+    handleResultClick
   } = useSearchController();
 
   const inputRef = useRef(null);
@@ -102,19 +108,21 @@ export const SearchExperience = () => {
         </button>
 
         <div className="flex items-center gap-3">
-          {/* Admin Dashboard Switcher */}
-          <button
-            type="button"
-            onClick={() => setViewMode(viewMode === 'admin' ? 'search' : 'admin')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all cursor-pointer ${
-              viewMode === 'admin'
-                ? 'bg-violet-600 text-white border-violet-600 shadow-sm shadow-violet-500/30'
-                : 'bg-white/80 hover:bg-violet-50 text-violet-700 border-violet-500/20 hover:border-violet-500/40'
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>{viewMode === 'admin' ? 'Back to Search' : 'Manager Analytics'}</span>
-          </button>
+          {/* Admin Dashboard Switcher (Admin Only) */}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setViewMode(viewMode === 'admin' ? 'search' : 'admin')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all cursor-pointer ${
+                viewMode === 'admin'
+                  ? 'bg-violet-600 text-white border-violet-600 shadow-sm shadow-violet-500/30'
+                  : 'bg-white/80 hover:bg-violet-50 text-violet-700 border-violet-500/20 hover:border-violet-500/40'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>{viewMode === 'admin' ? 'Back to Search' : 'Manager Analytics'}</span>
+            </button>
+          )}
 
           {isResultsMode && viewMode === 'search' && (
             <button
@@ -167,8 +175,8 @@ export const SearchExperience = () => {
         </div>
       </header>
 
-      {/* Main View Router: Manager Analytics Dashboard or Search Experience */}
-      {viewMode === 'admin' ? (
+      {/* Main View Router: Manager Analytics Dashboard (Admin Only) or Search Experience */}
+      {viewMode === 'admin' && isAdmin ? (
         <div className="relative z-10 flex-1">
           <AdminDashboard
             onBack={() => setViewMode('search')}
@@ -225,7 +233,7 @@ export const SearchExperience = () => {
 
           {/* Morphing Search Bar Container */}
           <div
-            className={`w-full transition-all duration-500 ease-out ${
+            className={`relative z-30 w-full transition-all duration-500 ease-out ${
               isResultsMode
                 ? 'max-w-4xl mx-auto px-4 sm:px-6 mb-6'
                 : 'max-w-2xl px-4 flex flex-col items-center'
@@ -276,11 +284,16 @@ export const SearchExperience = () => {
               <SearchResults
                 results={formattedResults}
                 query={activeQuery}
-                isSearching={isSearching}
+                isLoading={isSearching}
+                isLoadingMore={isLoadingMore}
+                searchError={searchError}
+                hasMore={hasMore}
+                onLoadMore={handleLoadMore}
                 searchMeta={searchMeta}
                 selectedCategory={selectedCategory}
                 onSelectCategory={handleSelectCategory}
-                onApplySuggestion={handleApplySuggestion}
+                onSelectQuery={handleApplySuggestion}
+                onResultClick={handleResultClick}
                 aiData={aiData}
                 isAiLoading={isAiLoading}
               />

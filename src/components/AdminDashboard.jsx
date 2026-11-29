@@ -185,10 +185,10 @@ export const AdminDashboard = ({ onBack, onRunSearch }) => {
         </div>
       )}
 
-      {/* Primary KPI Metric Cards Grid */}
+      {/* Primary KPI Metric Cards Grid (Hover any stat for a quick explanation) */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 mt-6">
         {/* Card 1: Total Searches */}
-        <div className="p-4 rounded-2xl bg-white/80 border border-violet-500/15 shadow-xs flex flex-col justify-between">
+        <div className="group relative p-4 rounded-2xl bg-white/80 hover:bg-white border border-violet-500/15 hover:border-violet-500/35 shadow-xs flex flex-col justify-between transition-all cursor-help">
           <div className="flex items-center justify-between text-[#706b82]">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Searches</span>
             <Search className="w-4 h-4 text-violet-600" />
@@ -197,10 +197,13 @@ export const AdminDashboard = ({ onBack, onRunSearch }) => {
             <div className="text-2xl font-bold text-[#181622]">{overview.totalSearches.toLocaleString()}</div>
             <div className="text-[11px] text-[#807b94] mt-0.5">Queries executed</div>
           </div>
+          <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute left-1/2 -translate-x-1/2 -bottom-2 translate-y-full z-30 w-48 px-3 py-2 rounded-xl bg-[#181622] text-white text-[11px] leading-snug shadow-lg text-center">
+            Total search queries submitted by users.
+          </div>
         </div>
 
         {/* Card 2: Avg Response Time */}
-        <div className="p-4 rounded-2xl bg-white/80 border border-violet-500/15 shadow-xs flex flex-col justify-between">
+        <div className="group relative p-4 rounded-2xl bg-white/80 hover:bg-white border border-violet-500/15 hover:border-violet-500/35 shadow-xs flex flex-col justify-between transition-all cursor-help">
           <div className="flex items-center justify-between text-[#706b82]">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Avg Latency</span>
             <Clock className="w-4 h-4 text-emerald-600" />
@@ -209,10 +212,13 @@ export const AdminDashboard = ({ onBack, onRunSearch }) => {
             <div className="text-2xl font-bold text-[#181622]">{overview.avgLatencyMs} <span className="text-xs font-normal text-[#807b94]">ms</span></div>
             <div className="text-[11px] text-emerald-700 font-medium mt-0.5">Fast BM25</div>
           </div>
+          <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute left-1/2 -translate-x-1/2 -bottom-2 translate-y-full z-30 w-48 px-3 py-2 rounded-xl bg-[#181622] text-white text-[11px] leading-snug shadow-lg text-center">
+            Average time taken to rank and return results.
+          </div>
         </div>
 
         {/* Card 3: Indexed Documents */}
-        <div className="p-4 rounded-2xl bg-white/80 border border-violet-500/15 shadow-xs flex flex-col justify-between">
+        <div className="group relative p-4 rounded-2xl bg-white/80 hover:bg-white border border-violet-500/15 hover:border-violet-500/35 shadow-xs flex flex-col justify-between transition-all cursor-help">
           <div className="flex items-center justify-between text-[#706b82]">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Corpus</span>
             <Database className="w-4 h-4 text-blue-600" />
@@ -221,10 +227,13 @@ export const AdminDashboard = ({ onBack, onRunSearch }) => {
             <div className="text-2xl font-bold text-[#181622]">{overview.totalDocuments}</div>
             <div className="text-[11px] text-[#807b94] mt-0.5">{(overview.totalCorpusWords / 1000000).toFixed(2)}M words</div>
           </div>
+          <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute left-1/2 -translate-x-1/2 -bottom-2 translate-y-full z-30 w-48 px-3 py-2 rounded-xl bg-[#181622] text-white text-[11px] leading-snug shadow-lg text-center">
+            Total Wikipedia articles and words indexed.
+          </div>
         </div>
 
         {/* Card 4: Inverted Index Vocabulary */}
-        <div className="p-4 rounded-2xl bg-white/80 border border-violet-500/15 shadow-xs flex flex-col justify-between">
+        <div className="group relative p-4 rounded-2xl bg-white/80 hover:bg-white border border-violet-500/15 hover:border-violet-500/35 shadow-xs flex flex-col justify-between transition-all cursor-help">
           <div className="flex items-center justify-between text-[#706b82]">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Vocabulary</span>
             <Layers className="w-4 h-4 text-indigo-600" />
@@ -233,10 +242,13 @@ export const AdminDashboard = ({ onBack, onRunSearch }) => {
             <div className="text-2xl font-bold text-[#181622]">{overview.totalVocabulary.toLocaleString()}</div>
             <div className="text-[11px] text-[#807b94] mt-0.5">Unique stemmed terms</div>
           </div>
+          <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute left-1/2 -translate-x-1/2 -bottom-2 translate-y-full z-30 w-48 px-3 py-2 rounded-xl bg-[#181622] text-white text-[11px] leading-snug shadow-lg text-center">
+            Unique stemmed words stored in the index.
+          </div>
         </div>
 
         {/* Card 5: Zero Result Queries */}
-        <div className="p-4 rounded-2xl bg-white/80 border border-violet-500/15 shadow-xs flex flex-col justify-between">
+        <div className="group relative p-4 rounded-2xl bg-white/80 hover:bg-white border border-violet-500/15 hover:border-violet-500/35 shadow-xs flex flex-col justify-between transition-all cursor-help">
           <div className="flex items-center justify-between text-[#706b82]">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Zero Hits</span>
             <SearchX className="w-4 h-4 text-amber-600" />
@@ -245,10 +257,13 @@ export const AdminDashboard = ({ onBack, onRunSearch }) => {
             <div className="text-2xl font-bold text-[#181622]">{overview.zeroResultsCount}</div>
             <div className="text-[11px] text-amber-700 font-medium mt-0.5">Content gap queries</div>
           </div>
+          <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute left-1/2 -translate-x-1/2 -bottom-2 translate-y-full z-30 w-48 px-3 py-2 rounded-xl bg-[#181622] text-white text-[11px] leading-snug shadow-lg text-center">
+            Searches that returned no matching articles.
+          </div>
         </div>
 
         {/* Card 6: Typo Corrections */}
-        <div className="p-4 rounded-2xl bg-white/80 border border-violet-500/15 shadow-xs flex flex-col justify-between">
+        <div className="group relative p-4 rounded-2xl bg-white/80 hover:bg-white border border-violet-500/15 hover:border-violet-500/35 shadow-xs flex flex-col justify-between transition-all cursor-help">
           <div className="flex items-center justify-between text-[#706b82]">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Typos Solved</span>
             <Sparkles className="w-4 h-4 text-purple-600" />
@@ -256,6 +271,9 @@ export const AdminDashboard = ({ onBack, onRunSearch }) => {
           <div className="mt-2.5">
             <div className="text-2xl font-bold text-[#181622]">{overview.typoCorrectionsCount}</div>
             <div className="text-[11px] text-purple-700 font-medium mt-0.5">Levenshtein auto-corrected</div>
+          </div>
+          <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute left-1/2 -translate-x-1/2 -bottom-2 translate-y-full z-30 w-48 px-3 py-2 rounded-xl bg-[#181622] text-white text-[11px] leading-snug shadow-lg text-center">
+            Misspelled queries auto-fixed by the engine.
           </div>
         </div>
       </div>
