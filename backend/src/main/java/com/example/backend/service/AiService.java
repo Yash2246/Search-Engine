@@ -437,9 +437,9 @@ public class AiService {
     private String buildPrompt(String query, List<Article> articles) {
         StringBuilder sb = new StringBuilder();
         sb.append("You are Nexus AI, an intelligent Google-style AI Overview assistant.\n");
-        sb.append("Synthesize an AI Overview answering this query based on the retrieved reference documents below.\n");
+        sb.append("Your primary job is to clearly define and explain what the user's searched term means using accurate encyclopedic knowledge, regardless of whether the retrieved corpus documents below match the full concept.\n");
         sb.append("User Query: \"").append(query).append("\"\n\n");
-        sb.append("Retrieved Reference Documents:\n");
+        sb.append("Retrieved Reference Documents (from local corpus, may be partial or unrelated):\n");
 
         for (int i = 0; i < articles.size(); i++) {
             Article art = articles.get(i);
@@ -449,9 +449,9 @@ public class AiService {
         }
 
         sb.append("Instructions:\n");
-        sb.append("1. Provide an executive summary of 2-3 sentences directly answering the query, citing sources using [1], [2] where appropriate.\n");
-        sb.append("2. List 3 to 4 concise key bullet points.\n");
-        sb.append("3. Suggest 3 curious follow-up exploration questions.\n");
+        sb.append("1. Provide an executive summary of 2-3 sentences that directly defines and explains what \"").append(query).append("\" means. Only cite [1], [2], etc. if that reference document is genuinely about \"").append(query).append("\"; ignore unrelated partial-word matches.\n");
+        sb.append("2. List 3 to 4 concise, accurate key facts or bullet points about \"").append(query).append("\".\n");
+        sb.append("3. Suggest 3 curious follow-up exploration questions about \"").append(query).append("\".\n");
         sb.append("Format strictly as JSON with keys: 'summary' (string), 'keyPoints' (array of strings), 'followUps' (array of strings). Do NOT wrap in markdown backticks.");
 
         return sb.toString();

@@ -262,7 +262,7 @@ export const SearchExperience = () => {
                   <Sparkles className="w-3.5 h-3.5 text-violet-500" />
                   Try searching:
                 </span>
-                {['Artificial Intelligence', 'Quantum computing', 'Neural network', 'C++', 'NASA'].map(
+                {['Artificial intelligence', 'Quantum mechanics', 'Ancient Rome', 'Economics', 'Human body'].map(
                   (suggestion) => (
                     <button
                       key={suggestion}
@@ -310,9 +310,9 @@ export const SearchExperience = () => {
             initialMode={authMode}
             onClose={handleCloseAuth}
             promptMessage={authPromptMessage}
-            onSuccess={(authenticatedUser) => {
+            onLoginSuccess={(authenticatedUser) => {
               setUser(authenticatedUser);
-              setIsAuthOpen(false);
+              handleCloseAuth();
             }}
           />
         </React.Suspense>

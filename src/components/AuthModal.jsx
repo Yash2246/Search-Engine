@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Mail, Lock, User, Eye, EyeOff, Sparkles, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { authService } from '../services/authService';
 
-export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessage, onLoginSuccess }) => {
+export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessage, onLoginSuccess, onSuccess }) => {
   const [mode, setMode] = useState(initialMode); // 'login' | 'signup'
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -42,8 +42,9 @@ export const AuthModal = ({ isOpen, onClose, initialMode = 'login', promptMessag
         ? await authService.signup({ name, email, password })
         : await authService.login({ email, password });
 
-      if (onLoginSuccess && data?.user) {
-        onLoginSuccess(data.user);
+      const callback = onLoginSuccess || onSuccess;
+      if (callback && data?.user) {
+        callback(data.user);
       }
       onClose();
     } catch (err) {

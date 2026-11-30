@@ -1,0 +1,113 @@
+====================================================================
+NEXUS AI SEARCH ENGINE - EASY SETUP & RUN GUIDE
+====================================================================
+
+Follow these simple steps to run this project on a new computer.
+
+
+--------------------------------------------------------------------
+STEP 1: WHAT YOU NEED INSTALLED FIRST
+--------------------------------------------------------------------
+Make sure these 4 things are installed on your computer:
+1. Git         (to download the code)
+2. Java 21     (to run the Spring Boot backend)
+3. Node.js     (to run the React frontend)
+4. MySQL       (to store the Wikipedia articles and user accounts)
+5. Python 3    (only needed once, to load the articles into MySQL)
+
+
+--------------------------------------------------------------------
+STEP 2: DOWNLOAD (CLONE) THE PROJECT
+--------------------------------------------------------------------
+Open a terminal (Command Prompt / PowerShell / Terminal) and run:
+
+    git clone https://github.com/Yash2246/Search-Engine.git
+    cd Search-Engine
+
+
+--------------------------------------------------------------------
+STEP 3: SET UP THE ENVIRONMENT FILE (.env)
+--------------------------------------------------------------------
+Copy the example file to create your own .env file:
+
+  On Windows (PowerShell / CMD):
+    copy .env.example .env
+
+  On Mac / Linux:
+    cp .env.example .env
+
+Open the new .env file in any text editor and update:
+- MYSQL_PASSWORD=your_mysql_password
+- (Optional) Add your GEMINI_API_KEY, NVIDIA_API_KEY, or OPENAI_API_KEY
+  if you want live LLM answers. (If left blank, the built-in Grounded
+  Engine still works automatically!)
+
+
+--------------------------------------------------------------------
+STEP 4: SET UP THE MYSQL DATABASE & LOAD ARTICLES
+--------------------------------------------------------------------
+1. Make sure your MySQL server is running.
+
+2. Create the database and tables using schema.sql:
+    mysql -u root -p < schema.sql
+   (Type your MySQL password when asked.)
+
+3. Install the Python MySQL driver and import the 960 Wikipedia articles:
+    pip install mysql-connector-python
+    python import_data.py
+   (It will ask for your MySQL password if not set in your terminal.)
+
+
+--------------------------------------------------------------------
+STEP 5: START THE BACKEND (SPRING BOOT)
+--------------------------------------------------------------------
+Open Terminal 1 inside the project folder and run:
+
+  First, set your MySQL password (if different from default):
+  On Windows (PowerShell):
+    $env:MYSQL_PASSWORD="your_mysql_password"
+    .\backend\mvnw.cmd -f backend\pom.xml spring-boot:run
+
+  On Mac / Linux:
+    export MYSQL_PASSWORD="your_mysql_password"
+    ./backend/mvnw -f backend/pom.xml spring-boot:run
+
+Wait until you see:
+"Okapi BM25 Index ready! Indexed 960 documents..."
+The backend is now running at: http://localhost:8080
+
+
+--------------------------------------------------------------------
+STEP 6: START THE FRONTEND (REACT + VITE)
+--------------------------------------------------------------------
+Open Terminal 2 inside the project folder and run:
+
+    npm install
+    npm run dev
+
+The frontend is now running at: http://localhost:5173
+
+
+--------------------------------------------------------------------
+STEP 7: OPEN THE APP IN YOUR BROWSER
+--------------------------------------------------------------------
+Go to:  http://localhost:5173
+
+Default Admin Login (to see Manager Analytics):
+- Email:    admin@nexus.ai
+- Password: admin123
+
+For normal users:
+- You get 1 free search as a guest.
+- Sign up or sign in to do more searches and click on articles.
+
+
+--------------------------------------------------------------------
+QUICK SUMMARY OF COMMANDS (EVERY TIME YOU RUN IT LATER)
+--------------------------------------------------------------------
+Terminal 1 (Backend):
+    .\backend\mvnw.cmd -f backend\pom.xml spring-boot:run
+
+Terminal 2 (Frontend):
+    npm run dev
+====================================================================

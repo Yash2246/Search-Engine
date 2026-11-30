@@ -1,0 +1,141 @@
+====================================================================
+NEXUS AI SEARCH ENGINE - LIVE DEMO & PRESENTATION SCRIPT
+====================================================================
+Estimated Demo Time: 4 - 5 Minutes
+Open in Browser Before Starting: http://localhost:5173
+(Make sure both Spring Boot backend & Vite frontend are running.)
+
+
+--------------------------------------------------------------------
+PART 1: INTRODUCTION (30 seconds)
+--------------------------------------------------------------------
+[SCREEN: Landing Page at http://localhost:5173]
+
+SAY:
+"Hello everyone. Today we are presenting Nexus AI, a full-stack
+mini search engine built with React on the frontend and Spring Boot
++ MySQL on the backend.
+
+On startup, our backend loads 960 Wikipedia articles from MySQL into
+an in-memory Okapi BM25F inverted index with Porter Stemming and
+typo correction, so searches run in just a few milliseconds."
+
+
+--------------------------------------------------------------------
+PART 2: AUTOCOMPLETE & FIRST FREE GUEST SEARCH (45 seconds)
+--------------------------------------------------------------------
+[ACTION: Click the search icon to expand the search bar.]
+[ACTION: Slowly type "Quantum" — pause so the audience sees the
+         Google-style autocomplete dropdown appear.]
+
+SAY:
+"As we type, the search bar shows Google-style autocomplete
+suggestions matched against our Wikipedia corpus, along with recent
+search history."
+
+[ACTION: Click "Quantum mechanics" from the dropdown (or press Enter).]
+
+SAY:
+"As a guest user, we allow 1 free search. Behind the scenes,
+Spring Boot sets an HttpOnly cookie (nexus_guest_searches) to track
+this, and our BM25F engine ranks results across Title, Category,
+and Body text."
+
+
+--------------------------------------------------------------------
+PART 3: SEARCH RESULTS & AI OVERVIEW (60 seconds)
+--------------------------------------------------------------------
+[SCREEN: Results page for "Quantum mechanics"]
+
+SAY:
+"Here on the results page, we have two key sections:
+1. At the top, the AI Overview card summarizes the topic with key
+   bullet points and clickable source citations. You can also ask
+   follow-up questions right inside the AI card.
+   (If a live LLM key is configured in .env, it uses Gemini/NVIDIA/
+   OpenAI; otherwise it falls back to our built-in Grounded Engine.)
+
+2. Below that, results are split into 'Direct Topic Matches' where
+   the article title matches the query, and 'Topics Covering This
+   Keyword' for body matches—with matched terms highlighted in the
+   snippet and category filters on top."
+
+[ACTION: Scroll down briefly to show the "Load more results" button
+         and click a Category filter chip if desired.]
+
+
+--------------------------------------------------------------------
+PART 4: SECOND SEARCH / CLICK GATE & COOKIE AUTH (60 seconds)
+--------------------------------------------------------------------
+[ACTION: Click on any article title link (OR type a 2nd query like
+         "Ancient Rome" and press Enter).]
+[SCREEN: The Sign-In / Create Account modal pops up.]
+
+SAY:
+"To prevent abuse and personalize the experience, clicking on an
+article or trying a second search as a guest triggers our
+authentication gate—enforced on both the frontend and backend.
+
+Let's sign in or create an account. When we log in, Spring Boot
+verifies the password hash in MySQL and issues an HttpOnly session
+cookie (nexus_session) plus a user-preferences cookie."
+
+[ACTION: Sign in as a normal user (user@nexus.ai / user123) or
+         create a new account. Then run "Ancient Rome" and click a
+         result to show it now works seamlessly.]
+
+SAY:
+"Notice that once signed in, we can run unlimited searches and open
+articles—and notice in the top bar that a normal user does NOT see
+the Manager Analytics button, because statistics are restricted
+strictly to Admins."
+
+
+--------------------------------------------------------------------
+PART 5: ADMIN-ONLY ANALYTICS & HOVER TOOLTIPS (60 seconds)
+--------------------------------------------------------------------
+[ACTION: Click Sign Out, then Sign In with Admin credentials:
+         Email: admin@nexus.ai | Password: admin123]
+[SCREEN: "Manager Analytics" button now appears in the top bar.]
+[ACTION: Click "Manager Analytics".]
+
+SAY:
+"Now that we're signed in as Admin, the Manager Analytics console
+is unlocked. Every /api/admin endpoint on the backend checks the
+Spring Boot session cookie and verifies the ADMIN role—returning
+403 Forbidden to anyone else.
+
+At the top, we have real-time KPI cards: Searches, Avg Latency,
+Corpus size, Vocabulary size, Zero Hits, and Typos Solved."
+
+[ACTION: Hover your mouse over 2 or 3 KPI cards to show the
+         explanation tooltips popping up.]
+
+SAY:
+"If anyone is unsure what a metric means, hovering over any stat
+card gives a quick, plain-English explanation. Below, we also have
+popular queries, zero-result content gaps, category distribution
+charts, and a one-click Re-Index Corpus button."
+
+
+--------------------------------------------------------------------
+PART 6: CLOSING (15 seconds)
+--------------------------------------------------------------------
+[ACTION: Click "Back to Search".]
+
+SAY:
+"To summarize, Nexus AI combines fast in-memory BM25F ranking,
+Google-style autocomplete, AI-powered summaries, cookie-based
+authentication with role protection, and real-time search
+analytics. Thank you—we're happy to take any questions!"
+
+
+--------------------------------------------------------------------
+QUICK CHEAT SHEET FOR DEMO
+--------------------------------------------------------------------
+- App URL:       http://localhost:5173
+- Normal User:   user@nexus.ai   / user123
+- Admin User:    admin@nexus.ai  / admin123
+- Good Queries:  "Quantum mechanics", "Artificial intelligence",
+                 "Ancient Rome", "Economics", "Human body"
+====================================================================

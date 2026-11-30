@@ -1,0 +1,98 @@
+========================================================
+NEXUS AI SEARCH ENGINE - TEAM CONTRIBUTION (4 STUDENTS)
+(1 Main Frontend + 1 Small Frontend/Backend + 2 Backend)
+========================================================
+
+--------------------------------------------------------
+1. Student 1 — Main Frontend (Frontend Only)
+--------------------------------------------------------
+What they do:
+- Build the entire user-facing search website in React:
+  landing page, morphing search bar, Google-style
+  autocomplete, search results, AI Overview box, and
+  Sign In / Sign Up popup.
+- Connect the frontend to backend APIs using services
+  and hooks.
+
+Files to know:
+- src/components/SearchExperience.jsx
+- src/components/HeroSection.jsx
+- src/components/MorphingSearchBar.jsx
+- src/components/SearchResults.jsx
+- src/components/SearchResultItem.jsx
+- src/components/AiOverview.jsx
+- src/components/AuthModal.jsx
+- src/hooks/useSearchController.js
+- src/services/articleService.js
+- src/services/aiService.js
+- src/services/authService.js
+- src/data/mockResults.js
+- vite.config.js
+
+
+--------------------------------------------------------
+2. Student 2 — Backend Search & Database + Admin UI
+   (Backend + Small Frontend Part)
+--------------------------------------------------------
+What they do:
+- Set up MySQL and load the 960 Wikipedia articles.
+- Build the backend BM25 search engine, stemming, and
+  typo correction ("Did You Mean?").
+- Build the Manager Analytics frontend page (charts,
+  stats, and hover explanations).
+
+Files to know:
+[Backend]
+- schema.sql
+- import_data.py
+- backend/.../model/Article.java
+- backend/.../model/SearchResponse.java
+- backend/.../service/ArticleService.java
+- backend/.../service/PorterStemmer.java
+
+[Frontend (Small Part)]
+- src/components/AdminDashboard.jsx
+- src/components/PieChart.jsx
+- src/hooks/useAdminController.js
+- src/services/adminService.js
+
+
+--------------------------------------------------------
+3. Student 3 — Backend Auth, Cookies & Security
+   (Backend)
+--------------------------------------------------------
+What they do:
+- Implement signup, login, and logout using Spring Boot
+  cookies (nexus_session, nexus_guest_searches,
+  nexus_user_prefs) and the MySQL users table.
+- Block the 2nd guest search until the user signs in.
+- Lock all /api/admin/** APIs so only Admin users can
+  access statistics.
+
+Files to know:
+- backend/.../config/DatabaseConfig.java
+- backend/.../service/AuthService.java
+- backend/.../controller/AuthController.java
+- backend/.../controller/ArticleController.java
+- backend/.../controller/AdminController.java
+
+
+--------------------------------------------------------
+4. Student 4 — Backend AI, Analytics & Setup Docs
+   (Backend)
+--------------------------------------------------------
+What they do:
+- Build the backend AI Overview & follow-up Q&A service
+  (LLM API + Grounded Engine fallback).
+- Build search logging and SQL analytics for the admin
+  dashboard, plus health check and setup documentation.
+
+Files to know:
+- backend/.../BackendApplication.java
+- backend/.../service/AiService.java
+- backend/.../controller/AiController.java
+- backend/.../service/AdminService.java
+- backend/.../controller/HealthController.java
+- backend/src/main/resources/application.properties
+- HOW_TO_RUN.txt
+========================================================
